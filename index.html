@@ -1,27 +1,1774 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tennis Tracker</title>
-    <link rel="icon" href="https://raw.githubusercontent.com/Yodsawat-C/CA-Borrow/main/LogoCA2.png" type="image/png">
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            overflow: hidden;
-            background-color: #f4f6f9; /* สีพื้นหลังตอนรอโหลด */
-        }
-        iframe {
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            display: block;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#062f22">
+<meta property="og:title" content="Tennis Weather — สนามเทนนิส ทอ. ในร่ม">
+<meta property="og:description" content="เช็กสภาพอากาศ ค่าฝุ่น PM2.5 โอกาสฝนตก และคำแนะนำการตีเทนนิสช่วง 16:00–21:00 น. ณ สนามเทนนิส ทอ. ในร่ม">
+<meta property="og:type" content="website">
+<title>Tennis Weather — สนามเทนนิส ทอ. ในร่ม (16:00–21:00)</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #edf2f5;
+  --card: #ffffff;
+  --card-soft: #f4f8f6;
+  --text: #334155;
+  --text-dark: #0b1f33;
+  --muted: #5c7085;
+  --border: #dce5ec;
+  --court-green: #0a5c3c;
+  --court-blue: #114b7a;
+  --court-navy: #071e34;
+  --optic: #ccff00;
+  --optic-text: #143601;
+  --accent: #0f7a4f;
+  --accent-dark: #0a5c3c;
+  --lime: #84cc16;
+  --sky: #0284c7;
+  --warn: #d97706;
+  --orange: #ea580c;
+  --danger: #dc2626;
+  --purple: #7c3aed;
+  --shadow-sm: 0 2px 6px rgba(7,30,52,.05);
+  --shadow: 0 10px 26px -8px rgba(7,30,52,.10);
+  --shadow-lg: 0 22px 44px -14px rgba(7,30,52,.22);
+}
+
+[data-theme="dark"] {
+  --bg: #06101c;
+  --card: #0d1c2e;
+  --card-soft: #091524;
+  --text: #cbd5e1;
+  --text-dark: #f8fafc;
+  --muted: #8fa6bf;
+  --border: #1b314b;
+  --accent: #22c55e;
+  --accent-dark: #4ade80;
+  --shadow-sm: 0 2px 6px rgba(0,0,0,.3);
+  --shadow: 0 10px 28px -8px rgba(0,0,0,.45);
+  --shadow-lg: 0 24px 48px -14px rgba(0,0,0,.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sarabun', 'Prompt', sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(15,122,79,.09), transparent 40%),
+    radial-gradient(circle at 88% 8%, rgba(17,75,122,.09), transparent 42%);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(204,255,0,.06), transparent 36%),
+    radial-gradient(circle at 85% 6%, rgba(17,75,122,.22), transparent 44%);
+}
+h1, h2, h3, h4, h5, .font-head { font-family: 'Prompt', 'Sarabun', sans-serif; }
+.t-svg { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
+.t-num { font-variant-numeric: tabular-nums; }
+
+/* ── Topbar (Championship Hard-Court Header) ── */
+.topbar {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0, rgba(255,255,255,.018) 1px, transparent 1px, transparent 9px),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.018) 0, rgba(255,255,255,.018) 1px, transparent 1px, transparent 9px),
+    linear-gradient(125deg, #062f22 0%, #09263d 55%, #07192c 100%);
+  color: #fff;
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 3px solid var(--optic);
+  box-shadow: 0 8px 26px rgba(4,18,32,.28);
+}
+.topbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.brand-ico {
+  width: 48px; height: 48px; border-radius: 15px;
+  background: linear-gradient(145deg, #106b47 0%, #0a4230 100%);
+  border: 1.5px solid rgba(204,255,0,.55);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.brand-ico svg { width: 30px; height: 30px; }
+.brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brand h1 { font-size: 17px; font-weight: 700; line-height: 1.25; color: #fff; letter-spacing: 0.2px; }
+.court-tag {
+  font-family: 'Prompt', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  background: var(--optic);
+  color: var(--optic-text);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.brand-sub { font-size: 12px; color: rgba(226,232,240,.84); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
+.brand-sub a { color: var(--optic); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+.brand-sub a:hover { text-decoration: underline; }
+
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill-updated {
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.16);
+  color: #e2e8f0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-top {
+  background: rgba(255,255,255,.11);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff;
+  border-radius: 11px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  transition: all .18s;
+}
+.btn-top:hover { background: rgba(204,255,0,.18); border-color: rgba(204,255,0,.55); color: var(--optic); transform: translateY(-1px); }
+.btn-top-icon { width: 36px; height: 36px; padding: 0; justify-content: center; font-size: 17px; }
+
+/* ── Main Container ── */
+.container { max-width: 1240px; margin: 0 auto; padding: 22px 20px; }
+
+/* ── Day Selector Bar ── */
+.day-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.day-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.day-tab {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Prompt', sans-serif;
+  transition: all .18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: var(--shadow-sm);
+}
+.day-tab:hover { border-color: var(--accent); color: var(--accent-dark); transform: translateY(-1px); }
+.day-tab.active {
+  background: linear-gradient(135deg, #0a5c3c 0%, #114b7a 100%);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(10,92,60,.28);
+}
+.day-tab.active .day-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--optic);
+  box-shadow: 0 0 8px rgba(204,255,0,.8);
+}
+.day-tab:not(.active) .day-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--border);
+}
+.time-window-badge {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 7px 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.time-window-badge .t-svg { width: 18px; height: 18px; color: var(--accent); }
+
+/* ── Loading / Error State (Bouncing Tennis Ball) ── */
+.state-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 64px 20px;
+  text-align: center;
+  color: var(--muted);
+  box-shadow: var(--shadow);
+}
+.ball-loader {
+  width: 46px; height: 46px;
+  margin: 0 auto 14px;
+  animation: tennisBounce 0.72s cubic-bezier(.36,.07,.19,.97) infinite alternate;
+  filter: drop-shadow(0 8px 10px rgba(132,204,22,.35));
+}
+.ball-shadow {
+  width: 34px; height: 6px;
+  margin: -6px auto 16px;
+  border-radius: 50%;
+  background: rgba(15,23,42,.18);
+  animation: shadowPulse 0.72s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .ball-shadow { background: rgba(0,0,0,.45); }
+@keyframes tennisBounce {
+  from { transform: translateY(0) rotate(0deg); }
+  to   { transform: translateY(-18px) rotate(135deg); }
+}
+@keyframes shadowPulse {
+  from { transform: scale(1); opacity: .7; }
+  to   { transform: scale(.55); opacity: .22; }
+}
+.spin-icon { animation: spin 1s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Verdict Hero Card (Hard-Court Match Scoreboard) ── */
+.verdict-card {
+  border-radius: 24px;
+  padding: 26px 28px;
+  color: #fff;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 24px;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+}
+.verdict-card.v-great { background: linear-gradient(130deg, #063d28 0%, #0b6b46 52%, #10557c 100%); }
+.verdict-card.v-good  { background: linear-gradient(130deg, #0a3354 0%, #0e5f8a 55%, #0c7b67 100%); }
+.verdict-card.v-warn  { background: linear-gradient(130deg, #6e2d0b 0%, #b45309 55%, #d97706 100%); }
+.verdict-card.v-bad   { background: linear-gradient(130deg, #5c1118 0%, #991b1b 55%, #dc2626 100%); }
+.court-watermark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .12;
+  pointer-events: none;
+  object-fit: cover;
+}
+.verdict-card::after {
+  content: '';
+  position: absolute;
+  right: -70px; top: -70px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(204,255,0,.18), transparent 68%);
+  pointer-events: none;
+}
+
+.verdict-left { position: relative; z-index: 1; }
+.verdict-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(7,25,44,.42);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(204,255,0,.35);
+  padding: 5px 13px;
+  border-radius: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f0fdf4;
+  margin-bottom: 12px;
+}
+.verdict-eyebrow .t-svg { width: 16px; height: 16px; }
+.verdict-title { font-size: 29px; font-weight: 800; line-height: 1.24; margin-bottom: 9px; letter-spacing: -0.2px; }
+.verdict-sub { font-size: 14px; opacity: .94; line-height: 1.62; max-width: 590px; }
+.verdict-best-slot {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(7,25,44,.5);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(204,255,0,.55);
+  padding: 9px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0,0,0,.18);
+}
+.verdict-best-slot .t-svg { width: 20px; height: 20px; }
+
+.verdict-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.score-box {
+  background: rgba(6, 20, 36, 0.48);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255,255,255,.18);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.score-ring {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, rgba(204,255,0,.28), rgba(6,20,36,.6));
+  border: 3.5px solid var(--optic);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 0 22px rgba(204,255,0,.25);
+}
+.score-ring .s-lbl { font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--optic); margin-bottom: 1px; }
+.score-ring .s-num { font-family: 'Prompt', sans-serif; font-size: 31px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+.score-ring .s-max { font-size: 10px; opacity: .78; margin-top: 1px; }
+.score-factors { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.sf-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px dashed rgba(255,255,255,.12); }
+.sf-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sf-row span:first-child { opacity: .88; display: inline-flex; align-items: center; gap: 5px; }
+.sf-val { font-weight: 700; color: var(--optic); font-variant-numeric: tabular-nums; }
+
+.tips-list {
+  background: rgba(255,255,255,.11);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 15px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tip-item { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+.tip-item .t-svg { width: 15px; height: 15px; margin-top: 2px; }
+
+/* ── Section Header ── */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+}
+.sec-head h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sec-ico-pill {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(10,92,60,.14), rgba(17,75,122,.14));
+  border: 1px solid rgba(10,92,60,.2);
+  color: var(--accent-dark);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+[data-theme="dark"] .sec-ico-pill {
+  background: linear-gradient(135deg, rgba(34,197,94,.16), rgba(204,255,0,.1));
+  border-color: rgba(204,255,0,.22);
+  color: var(--optic);
+}
+.sec-ico-pill .t-svg { width: 18px; height: 18px; }
+.sec-hint { font-size: 12px; color: var(--muted); }
+
+/* ── 16:00 - 21:00 Hourly Cards Grid ── */
+.slots-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.slot-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 18px;
+  padding: 16px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.slot-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.slot-card.is-best {
+  border-color: var(--accent);
+  background: linear-gradient(180deg, rgba(204,255,0,.09) 0%, var(--card) 42%);
+  box-shadow: 0 0 0 2px rgba(15,122,79,.22), var(--shadow);
+}
+[data-theme="dark"] .slot-card.is-best {
+  background: linear-gradient(180deg, rgba(204,255,0,.08) 0%, var(--card) 44%);
+  border-color: rgba(204,255,0,.6);
+  box-shadow: 0 0 0 1px rgba(204,255,0,.25), var(--shadow);
+}
+.slot-best-tag {
+  position: absolute;
+  top: 0; right: 0;
+  background: var(--optic);
+  color: var(--optic-text);
+  font-family: 'Prompt', sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-bottom-left-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.slot-best-tag .t-svg { width: 12px; height: 12px; }
+.slot-top { display: flex; align-items: center; justify-content: space-between; margin-top: 2px; }
+.slot-time { font-family: 'Prompt', sans-serif; font-size: 16px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
+.slot-score {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.slot-wmo { display: flex; align-items: center; gap: 10px; }
+.slot-ico { font-size: 30px; color: var(--court-blue); line-height: 1; }
+[data-theme="dark"] .slot-ico { color: #38bdf8; }
+.slot-temp { font-family: 'Prompt', sans-serif; font-size: 24px; font-weight: 700; color: var(--text-dark); line-height: 1; font-variant-numeric: tabular-nums; }
+.slot-feel { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.slot-desc { font-size: 12px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot-metrics {
+  border-top: 1px dashed var(--border);
+  padding-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.sm-row { display: flex; align-items: center; justify-content: space-between; color: var(--muted); }
+.sm-row b { color: var(--text-dark); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── Play Advisory (Heat / Rain / Breathing Windows) ── */
+.advisory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.adv-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border-top: 4px solid var(--accent);
+  transition: transform .18s, box-shadow .18s;
+}
+.adv-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.adv-card.adv-heat   { border-top-color: #f59e0b; }
+.adv-card.adv-rain   { border-top-color: #0284c7; }
+.adv-card.adv-breath { border-top-color: #10b981; }
+.adv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.adv-title { font-family: 'Prompt', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+.adv-ico-box {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.adv-ico-box .t-svg { width: 20px; height: 20px; }
+.adv-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+.adv-window {
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dark);
+  line-height: 1.48;
+}
+.adv-heat .adv-window   { border-left-color: #f59e0b; }
+.adv-rain .adv-window   { border-left-color: #0284c7; }
+.adv-breath .adv-window { border-left-color: #10b981; }
+.adv-detail { font-size: 12.5px; color: var(--text); line-height: 1.58; }
+.adv-action {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  line-height: 1.48;
+}
+.adv-action .t-svg { width: 15px; height: 15px; margin-top: 2px; }
+.adv-action i { color: var(--accent); font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Two Column Layout (Chart + Current Now) ── */
+.mid-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.chart-tabs {
+  display: inline-flex;
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.chart-tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all .15s;
+}
+.chart-tab.active { background: var(--card); color: var(--accent-dark); box-shadow: var(--shadow-sm); }
+[data-theme="dark"] .chart-tab.active { color: var(--accent); }
+.chart-box { position: relative; height: 270px; margin-top: 12px; }
+
+.now-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+.now-tile {
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.now-tile-lbl { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+.now-tile-val { font-family: 'Prompt', sans-serif; font-size: 18px; font-weight: 700; color: var(--text-dark); }
+.now-tile-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ── Air Quality Cards ── */
+.aq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.aq-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .18s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.aq-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
+.aq-card.active-layer { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(16,185,129,.18), var(--shadow); }
+.aq-top { display: flex; align-items: center; justify-content: space-between; }
+.aq-ico { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.aq-pill { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; }
+.aq-name { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.aq-th { font-size: 11px; color: var(--muted); }
+.aq-val-row { display: flex; align-items: baseline; gap: 5px; }
+.aq-val { font-family: 'Prompt', sans-serif; font-size: 22px; font-weight: 700; color: var(--text-dark); line-height: 1; }
+.aq-unit { font-size: 11px; color: var(--muted); }
+.aq-bar { height: 5px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.aq-bar-fill { height: 100%; border-radius: 4px; }
+.aq-breath {
+  margin-top: 4px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--card-soft);
+  border-left: 3px solid var(--border);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.aq-breath-title {
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+}
+.aq-breath-status {
+  margin-top: 4px;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+/* ── Windy Radar Map ── */
+.map-card { margin-bottom: 24px; }
+.layer-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.layer-btn {
+  background: var(--card-soft);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  transition: all .15s;
+}
+.layer-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
+.layer-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.iframe-wrap {
+  width: 100%;
+  height: 450px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+}
+.iframe-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+.footer-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 0 24px;
+}
+
+@media (max-width: 1100px) {
+  .slots-grid { grid-template-columns: repeat(3, 1fr); }
+  .verdict-card, .mid-grid, .advisory-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .container { padding: 14px; }
+  .slots-grid { grid-template-columns: repeat(2, 1fr); }
+  .verdict-title { font-size: 22px; }
+  .aq-grid { grid-template-columns: 1fr; }
+  .iframe-wrap { height: 360px; }
+}
+</style>
 </head>
 <body>
-    <iframe src="https://script.google.com/a/macros/kbu.ac.th/s/AKfycbxWeBrlUrwpPwTMAsT-1rzMxDVjNPWSjffEbipIFJOp7PwWrDHz8wJmqLzl8ADzBXciFQ/exec"></iframe>
+
+<!-- Custom Tennis SVG Icon Sprite -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true">
+  <!-- Optic-Yellow Tennis Ball -->
+  <symbol id="ico-ball" viewBox="0 0 32 32">
+    <defs>
+      <radialGradient id="tbGrad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#eaff66"/>
+        <stop offset="65%" stop-color="#c4f500"/>
+        <stop offset="100%" stop-color="#8ec700"/>
+      </radialGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14" fill="url(#tbGrad)" stroke="#5c8500" stroke-width="1"/>
+    <path d="M5.5 8.5 C11.5 11.5, 11.5 20.5, 5.5 23.5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M26.5 8.5 C20.5 11.5, 20.5 20.5, 26.5 23.5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Tennis Racket -->
+  <symbol id="ico-racket" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="19.5" cy="11.5" rx="7.2" ry="9" transform="rotate(42 19.5 11.5)"/>
+      <path d="M13 18 L9.8 22.2 M14.2 19.2 L10 22.4" stroke-width="1.8"/>
+      <line x1="10.2" y1="21.8" x2="4.5" y2="27.5" stroke-width="3.2"/>
+      <path d="M16 8.5 L22.5 15 M18.5 6.5 L24.5 12.5 M14.5 11 L20.5 17" stroke-width="1.1" opacity=".6"/>
+      <path d="M15.5 14.5 L22 8 M17.5 16.5 L24 10" stroke-width="1.1" opacity=".6"/>
+    </g>
+  </symbol>
+
+  <!-- Crossed Tennis Rackets + Ball Emblem -->
+  <symbol id="ico-crest" viewBox="0 0 40 40">
+    <g fill="none" stroke="#e2f8ea" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="13.5" cy="13.5" rx="6.5" ry="8.5" transform="rotate(-42 13.5 13.5)"/>
+      <line x1="20" y1="20" x2="31" y2="31" stroke-width="3"/>
+      <ellipse cx="26.5" cy="13.5" rx="6.5" ry="8.5" transform="rotate(42 26.5 13.5)"/>
+      <line x1="20" y1="20" x2="9" y2="31" stroke-width="3"/>
+    </g>
+    <circle cx="20" cy="29.5" r="6" fill="#ccff00" stroke="#063d28" stroke-width="1.3"/>
+    <path d="M15.8 26.5 C18.2 28, 18.2 31, 15.8 32.5 M24.2 26.5 C21.8 28, 21.8 31, 24.2 32.5" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Top-Down Tennis Court -->
+  <symbol id="ico-court" viewBox="0 0 32 32">
+    <rect x="3" y="6" width="26" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+    <line x1="3" y1="9.5" x2="29" y2="9.5" stroke="currentColor" stroke-width="1.2" opacity=".75"/>
+    <line x1="3" y1="22.5" x2="29" y2="22.5" stroke="currentColor" stroke-width="1.2" opacity=".75"/>
+    <line x1="16" y1="5" x2="16" y2="27" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2 1.5"/>
+    <line x1="9.5" y1="9.5" x2="9.5" y2="22.5" stroke="currentColor" stroke-width="1.3"/>
+    <line x1="22.5" y1="9.5" x2="22.5" y2="22.5" stroke="currentColor" stroke-width="1.3"/>
+    <line x1="9.5" y1="16" x2="22.5" y2="16" stroke="currentColor" stroke-width="1.3"/>
+  </symbol>
+
+  <!-- Tennis Net -->
+  <symbol id="ico-net" viewBox="0 0 32 32">
+    <line x1="3" y1="9" x2="29" y2="9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="4" y1="8" x2="4" y2="24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="28" y1="8" x2="28" y2="24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="4" y="10" width="24" height="12" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".8"/>
+    <path d="M10 10 V22 M16 10 V22 M22 10 V22 M4 14 H28 M4 18 H28" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+  </symbol>
+
+  <!-- Grand Slam Trophy -->
+  <symbol id="ico-trophy" viewBox="0 0 32 32">
+    <path d="M10 6 H22 V13 C22 17.2 19.3 20 16 20 C12.7 20 10 17.2 10 13 Z" fill="#ccff00" stroke="#ccff00" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M10 8 H6.5 C6.5 12.5 8 14.5 10.5 15 M22 8 H25.5 C25.5 12.5 24 14.5 21.5 15" fill="none" stroke="#ccff00" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="16" y1="20" x2="16" y2="25" stroke="#ccff00" stroke-width="2.2"/>
+    <path d="M11 26 H21" stroke="#ccff00" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-ico"><svg><use href="#ico-crest"/></svg></div>
+      <div>
+        <div class="brand-title-row">
+          <h1>Tennis Weather — สนามเทนนิส ทอ. ในร่ม</h1>
+          <span class="court-tag">INDOOR COURT</span>
+        </div>
+        <div class="brand-sub">
+          <span><i class="ri-map-pin-2-line"></i> 13.9095&deg; N, 100.6250&deg; E (ดอนเมือง / สายไหม)</span>
+          <a href="https://maps.app.goo.gl/1VjtuGEjZnQf8bzFA" target="_blank" rel="noopener noreferrer">
+            <i class="ri-external-link-line"></i> เปิดพิกัด Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill-updated" id="updatedLbl"><i class="ri-time-line"></i> กำลังโหลด...</span>
+      <button class="btn-top btn-top-icon" id="themeBtn" onclick="toggleTheme()" title="สลับโหมดมืด/สว่าง"><i class="ri-moon-line"></i></button>
+      <button class="btn-top" onclick="loadAll(true)"><i class="ri-refresh-line"></i> อัปเดต</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="day-bar">
+    <div class="day-tabs" id="dayTabs">
+      <button class="day-tab active" onclick="selectDay(0, this)"><span class="day-dot"></span> วันนี้</button>
+      <button class="day-tab" onclick="selectDay(1, this)"><span class="day-dot"></span> พรุ่งนี้</button>
+      <button class="day-tab" onclick="selectDay(2, this)"><span class="day-dot"></span> มะรืนนี้</button>
+    </div>
+    <div class="time-window-badge">
+      <svg class="t-svg"><use href="#ico-court"/></svg>
+      <span>ช่วงวิเคราะห์แมตช์: 16:00 – 21:00 น. (สนามในร่มมีหลังคา)</span>
+    </div>
+  </div>
+
+  <div id="stateBox" class="state-box">
+    <svg class="ball-loader"><use href="#ico-ball"/></svg>
+    <div class="ball-shadow"></div>
+    <div>กำลังเช็กสภาพอากาศและฝุ่น PM2.5 ณ สนามเทนนิส ทอ. ในร่ม...</div>
+  </div>
+
+  <div id="appBody" style="display:none;">
+    <!-- Verdict Hero (Championship Court Scoreboard) -->
+    <section class="verdict-card v-great" id="verdictCard">
+      <svg class="court-watermark" viewBox="0 0 900 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#ffffff" stroke-width="2.2">
+          <rect x="45" y="25" width="810" height="290"/>
+          <line x1="45" y1="68" x2="855" y2="68"/>
+          <line x1="45" y1="272" x2="855" y2="272"/>
+          <line x1="450" y1="15" x2="450" y2="325" stroke-width="3.5" stroke-dasharray="8 6"/>
+          <line x1="230" y1="68" x2="230" y2="272"/>
+          <line x1="670" y1="68" x2="670" y2="272"/>
+          <line x1="230" y1="170" x2="670" y2="170"/>
+        </g>
+      </svg>
+      <div class="verdict-left">
+        <div class="verdict-eyebrow" id="verdictEyebrow"><svg class="t-svg"><use href="#ico-ball"/></svg> สรุปความเหมาะสม 16:00 – 21:00 น.</div>
+        <h2 class="verdict-title" id="verdictTitle">กำลังวิเคราะห์...</h2>
+        <p class="verdict-sub" id="verdictSub"></p>
+        <div class="verdict-best-slot" id="verdictBestSlot">
+          <svg class="t-svg"><use href="#ico-trophy"/></svg> <span>ช่วงเวลาที่ดีที่สุด: --</span>
+        </div>
+      </div>
+      <div class="verdict-right">
+        <div class="score-box">
+          <div class="score-ring">
+            <span class="s-lbl">COURT</span>
+            <span class="s-num" id="scoreAvg">--</span>
+            <span class="s-max">/ 100</span>
+          </div>
+          <div class="score-factors">
+            <div class="sf-row"><span><i class="ri-lungs-line"></i> ค่าฝุ่น PM2.5 เฉลี่ย</span><span class="sf-val" id="sfPm25">--</span></div>
+            <div class="sf-row"><span><i class="ri-temp-hot-line"></i> รู้สึกร้อนเฉลี่ย</span><span class="sf-val" id="sfHeat">--</span></div>
+            <div class="sf-row"><span><i class="ri-drop-line"></i> ความชื้นเฉลี่ย</span><span class="sf-val" id="sfHum">--</span></div>
+            <div class="sf-row"><span><i class="ri-rainy-line"></i> โอกาสฝนสูงสุด</span><span class="sf-val" id="sfRain">--</span></div>
+          </div>
+        </div>
+        <div class="tips-list" id="tipsList"></div>
+      </div>
+    </section>
+
+    <!-- Hourly 16:00 - 21:00 Breakdown -->
+    <div class="sec-head">
+      <h2><span class="sec-ico-pill"><svg class="t-svg"><use href="#ico-court"/></svg></span> ตารางสภาพอากาศรายชั่วโมง (16:00 – 21:00 น.)</h2>
+      <span class="sec-hint" id="slotsDateHint">เกณฑ์คิดคะแนน: PM2.5 (45%) &middot; ความร้อน/ความชื้นในร่ม (35%) &middot; พายุฝน/ลมสาด (20%)</span>
+    </div>
+    <section class="slots-grid" id="slotsGrid"></section>
+
+    <!-- Play Advisory: Heat Window, Rain Window, Breathing Guidance -->
+    <div class="sec-head">
+      <h2><span class="sec-ico-pill"><svg class="t-svg"><use href="#ico-racket"/></svg></span> คำแนะนำในการลงคอร์ต (ช่วงเวลาร้อน / โอกาสฝนตก / การหายใจ)</h2>
+      <span class="sec-hint">วิเคราะห์เจาะจงช่วงเวลา 16:00 – 21:00 น.</span>
+    </div>
+    <section class="advisory-grid" id="advisoryGrid"></section>
+
+    <!-- Chart + Current Conditions -->
+    <section class="mid-grid">
+      <div class="card">
+        <div class="sec-head" style="margin-bottom:4px;">
+          <h2><span class="sec-ico-pill"><i class="ri-line-chart-line"></i></span> กราฟแนวโน้มช่วง 16:00 – 21:00 น.</h2>
+          <div class="chart-tabs">
+            <button class="chart-tab active" id="tabComfort" onclick="switchChart('comfort')">ความร้อน &amp; ฝน</button>
+            <button class="chart-tab" id="tabAir" onclick="switchChart('air')">PM2.5 &amp; AQI</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="slotChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="margin-bottom:4px;">
+          <h2><span class="sec-ico-pill"><svg class="t-svg"><use href="#ico-ball"/></svg></span> สภาพสนามตอนนี้ (เรียลไทม์)</h2>
+          <span class="sec-hint" id="nowCondLbl">--</span>
+        </div>
+        <div class="now-grid">
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-temp-hot-line"></i> อุณหภูมิ / รู้สึกเหมือน</div>
+            <div class="now-tile-val" id="nowTemp">--</div>
+            <div class="now-tile-sub" id="nowFeel">--</div>
+          </div>
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-lungs-line"></i> PM2.5 / US AQI</div>
+            <div class="now-tile-val" id="nowPm25">--</div>
+            <div class="now-tile-sub" id="nowAqi">--</div>
+          </div>
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-drop-line"></i> ความชื้นสัมพัทธ์</div>
+            <div class="now-tile-val" id="nowHum">--</div>
+            <div class="now-tile-sub" id="nowHumHint">--</div>
+          </div>
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-windy-line"></i> ลม / ลมกระโชก</div>
+            <div class="now-tile-val" id="nowWind">--</div>
+            <div class="now-tile-sub" id="nowGust">--</div>
+          </div>
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-rainy-line"></i> ปริมาณฝนปัจจุบัน</div>
+            <div class="now-tile-val" id="nowRain">--</div>
+            <div class="now-tile-sub" id="nowCloud">--</div>
+          </div>
+          <div class="now-tile">
+            <div class="now-tile-lbl"><i class="ri-sun-line"></i> ดัชนี UV / ตกเย็น</div>
+            <div class="now-tile-val" id="nowUv">--</div>
+            <div class="now-tile-sub" id="nowSunset">--</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Air Quality Metrics -->
+    <div class="sec-head">
+      <h2><span class="sec-ico-pill"><i class="ri-lungs-line"></i></span> คุณภาพอากาศทุกค่าและผลต่อการหายใจ (Air Quality &amp; Breathing Impact)</h2>
+      <span class="sec-hint">แสดงผลกระทบต่อปอดและการหายใจขณะตีเทนนิส &middot; คลิกการ์ดเพื่อดูแผนที่ Windy</span>
+    </div>
+    <section class="aq-grid" id="aqGrid"></section>
+
+    <!-- Windy Live Radar Map -->
+    <section class="card map-card">
+      <div class="sec-head" style="margin-bottom:10px;">
+        <h2><span class="sec-ico-pill"><svg class="t-svg"><use href="#ico-net"/></svg></span> แผนที่เรดาร์ฝนและฝุ่นสด — สนามเทนนิส ทอ. ในร่ม</h2>
+        <a id="windyExtLink" href="https://www.windy.com/13.910/100.625?radar,13.910,100.625,12" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;color:var(--accent-dark);text-decoration:none;">
+          <i class="ri-external-link-line"></i> เปิด Windy เต็มจอ
+        </a>
+      </div>
+      <div class="layer-bar">
+        <button class="layer-btn active" data-layer="radar" onclick="setWindy('radar','radar')"><i class="ri-radar-line"></i> เรดาร์ฝนสด</button>
+        <button class="layer-btn" data-layer="pm2p5" onclick="setWindy('pm2p5','cams')"><i class="ri-surgical-mask-line"></i> PM2.5</button>
+        <button class="layer-btn" data-layer="rain" onclick="setWindy('rain','ecmwf')"><i class="ri-rainy-line"></i> ฝน / เมฆ</button>
+        <button class="layer-btn" data-layer="wind" onclick="setWindy('wind','ecmwf')"><i class="ri-windy-line"></i> ลม</button>
+        <button class="layer-btn" data-layer="temp" onclick="setWindy('temp','ecmwf')"><i class="ri-temp-hot-line"></i> อุณหภูมิ</button>
+        <button class="layer-btn" data-layer="no2" onclick="setWindy('no2','cams')">NO<sub>2</sub></button>
+        <button class="layer-btn" data-layer="aod550" onclick="setWindy('aod550','cams')">Aerosol</button>
+        <button class="layer-btn" data-layer="go3" onclick="setWindy('go3','cams')">Surface Ozone</button>
+        <button class="layer-btn" data-layer="so2sm" onclick="setWindy('so2sm','cams')">SO<sub>2</sub></button>
+        <button class="layer-btn" data-layer="cosc" onclick="setWindy('cosc','cams')">CO</button>
+        <button class="layer-btn" data-layer="dustsm" onclick="setWindy('dustsm','cams')">Dust Mass</button>
+      </div>
+      <div class="iframe-wrap">
+        <iframe id="windyFrame" title="Windy Radar RTAF Indoor Tennis Court" loading="lazy" allowfullscreen></iframe>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer-note">
+    ข้อมูลสภาพอากาศและคุณภาพอากาศจาก Open-Meteo &amp; แผนที่เรดาร์จาก Windy.com &middot; พิกัดสนามเทนนิส ทอ. ในร่ม (13.9095, 100.6250)
+  </footer>
+</main>
+
+<script>
+(function() {
+'use strict';
+
+var LAT = 13.9095453;
+var LON = 100.6249719;
+var TARGET_HOURS = [16, 17, 18, 19, 20, 21];
+
+var dataCache = null;
+var selectedDayOffset = 0;
+var chartMode = 'comfort';
+var chartInstance = null;
+var activeLayer = 'radar';
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function initTheme() {
+  try {
+    if (localStorage.getItem('tennis_wx_theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.getElementById('themeBtn').innerHTML = '<i class="ri-sun-line"></i>';
+    }
+  } catch (e) {}
+}
+
+function toggleTheme() {
+  var html = document.documentElement;
+  var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').innerHTML = next === 'dark' ? '<i class="ri-sun-line"></i>' : '<i class="ri-moon-line"></i>';
+  try { localStorage.setItem('tennis_wx_theme', next); } catch (e) {}
+  if (dataCache) renderChart();
+}
+
+function wmoInfo(code, hour) {
+  var isNight = hour >= 19 || hour < 6;
+  var map = {
+    0:  { txt: 'ท้องฟ้าแจ่มใส',          ico: isNight ? 'ri-moon-clear-fill' : 'ri-sun-fill', severe: 0 },
+    1:  { txt: 'แจ่มใสเป็นส่วนใหญ่',      ico: isNight ? 'ri-moon-cloudy-fill' : 'ri-sun-cloudy-fill', severe: 0 },
+    2:  { txt: 'มีเมฆบางส่วน',            ico: isNight ? 'ri-moon-cloudy-line' : 'ri-sun-cloudy-line', severe: 0 },
+    3:  { txt: 'มีเมฆมาก',                ico: 'ri-cloudy-fill', severe: 0 },
+    45: { txt: 'มีหมอก',                  ico: 'ri-mist-fill', severe: 1 },
+    48: { txt: 'หมอกหนา',                 ico: 'ri-mist-fill', severe: 1 },
+    51: { txt: 'ฝนปรอยเบาบาง',            ico: 'ri-drizzle-fill', severe: 1 },
+    53: { txt: 'ฝนปรอยปานกลาง',           ico: 'ri-drizzle-fill', severe: 1 },
+    55: { txt: 'ฝนปรอยหนัก',              ico: 'ri-rainy-fill', severe: 2 },
+    61: { txt: 'ฝนตกเล็กน้อย',            ico: 'ri-drizzle-fill', severe: 1 },
+    63: { txt: 'ฝนตกปานกลาง',             ico: 'ri-rainy-fill', severe: 2 },
+    65: { txt: 'ฝนตกหนัก',                ico: 'ri-heavy-showers-fill', severe: 3 },
+    80: { txt: 'ฝนฟ้าคะนองเล็กน้อย',      ico: 'ri-showers-fill', severe: 2 },
+    81: { txt: 'ฝนฟ้าคะนองปานกลาง',       ico: 'ri-rainy-fill', severe: 2 },
+    82: { txt: 'ฝนฟ้าคะนองหนัก',          ico: 'ri-thunderstorms-fill', severe: 3 },
+    95: { txt: 'พายุฝนฟ้าคะนอง',          ico: 'ri-thunderstorms-fill', severe: 4 },
+    96: { txt: 'พายุฝนฟ้าคะนองรุนแรง',    ico: 'ri-thunderstorms-fill', severe: 4 },
+    99: { txt: 'พายุฝนฟ้าคะนองรุนแรง',    ico: 'ri-thunderstorms-fill', severe: 4 }
+  };
+  return map[code] || { txt: 'สภาพอากาศทั่วไป', ico: 'ri-cloudy-line', severe: 0 };
+}
+
+function windDirTh(deg) {
+  if (deg == null || isNaN(deg)) return '';
+  var dirs = ['เหนือ','ตอ.เฉียงเหนือ','ตะวันออก','ตอ.เฉียงใต้','ใต้','ตต.เฉียงใต้','ตะวันตก','ตต.เฉียงเหนือ'];
+  return dirs[Math.round(((deg % 360) / 45)) % 8];
+}
+
+function pollutantLevel(val, t1, t2, t3) {
+  if (val == null || isNaN(val)) return { txt: '-', color: '#64748b', bg: 'rgba(100,116,139,.14)', pct: 0 };
+  if (val <= t1) return { txt: 'ดี', color: '#10b981', bg: 'rgba(16,185,129,.15)', pct: Math.min(35, Math.max(8, (val / t1) * 35)) };
+  if (val <= t2) return { txt: 'ปานกลาง', color: '#d97706', bg: 'rgba(245,158,11,.15)', pct: Math.min(68, 35 + ((val - t1) / (t2 - t1)) * 33) };
+  if (val <= t3) return { txt: 'สูง', color: '#ea580c', bg: 'rgba(234,88,12,.15)', pct: Math.min(88, 68 + ((val - t2) / (t3 - t2)) * 20) };
+  return { txt: 'อันตราย', color: '#ef4444', bg: 'rgba(239,68,68,.15)', pct: 100 };
+}
+
+/* ── Indoor Tennis Playability Score (0–100) ── */
+function scoreHour(slot) {
+  var score = 100;
+
+  // 1. Air Quality / PM2.5 (45 pts weight — critical even under roof!)
+  var pm = slot.pm25;
+  if (pm != null && !isNaN(pm)) {
+    if (pm > 75)      score -= 52;
+    else if (pm > 55) score -= 38;
+    else if (pm > 37.5) score -= 24;
+    else if (pm > 25) score -= 12;
+    else if (pm > 15) score -= 5;
+  }
+
+  // 2. Heat Index & Humidity (35 pts weight — covered court gets muggy)
+  var app = slot.apparent != null ? slot.apparent : slot.temp;
+  if (app != null) {
+    if (app >= 41)      score -= 30;
+    else if (app >= 38) score -= 22;
+    else if (app >= 35) score -= 14;
+    else if (app >= 32) score -= 7;
+  }
+  if (slot.hum != null) {
+    if (slot.hum >= 88)      score -= 10;
+    else if (slot.hum >= 80) score -= 6;
+    else if (slot.hum >= 72) score -= 3;
+  }
+
+  // 3. Severe Rain / Wind Blowing In (20 pts weight — light rain is fine under roof!)
+  var wmo = wmoInfo(slot.code, slot.hour);
+  if (wmo.severe >= 4)      score -= 22;
+  else if (wmo.severe === 3) score -= 14;
+  else if (wmo.severe === 2) score -= 7;
+  else if (slot.rainProb >= 75) score -= 6;
+
+  if (slot.gust != null) {
+    if (slot.gust >= 38)      score -= 14;
+    else if (slot.gust >= 26) score -= 7;
+  }
+
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function scoreMeta(s) {
+  if (s >= 80) return { label: 'เหมาะมาก', color: '#10b981', bg: 'rgba(16,185,129,.15)', cls: 'v-great' };
+  if (s >= 65) return { label: 'เล่นได้ดี', color: '#0284c7', bg: 'rgba(2,132,199,.15)', cls: 'v-good' };
+  if (s >= 48) return { label: 'พอเล่นได้', color: '#d97706', bg: 'rgba(245,158,11,.16)', cls: 'v-warn' };
+  return { label: 'ไม่แนะนำ', color: '#ef4444', bg: 'rgba(239,68,68,.15)', cls: 'v-bad' };
+}
+
+function fetchTimeout(url, ms) {
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function() { ctrl.abort(); }, ms) : null;
+  return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+    .then(function(r) { if (timer) clearTimeout(timer); return r; },
+          function(e) { if (timer) clearTimeout(timer); throw e; });
+}
+
+function loadAll(force) {
+  var stateBox = document.getElementById('stateBox');
+  var appBody = document.getElementById('appBody');
+  if (!dataCache || force) {
+    document.getElementById('updatedLbl').innerHTML = '<i class="ri-loader-4-line spin-icon"></i> กำลังอัปเดต...';
+    if (!dataCache) {
+      stateBox.style.display = '';
+      appBody.style.display = 'none';
+    }
+  }
+
+  var proto = 'https:' + '//';
+  var forecastUrl = proto + 'api.open-meteo.com/v1/forecast'
+    + '?latitude=' + LAT + '&longitude=' + LON
+    + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m'
+    + '&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m'
+    + '&daily=sunrise,sunset,uv_index_max'
+    + '&timezone=Asia%2FBangkok&forecast_days=4';
+
+  var airUrl = proto + 'air-quality-api.open-meteo.com/v1/air-quality'
+    + '?latitude=' + LAT + '&longitude=' + LON
+    + '&current=us_aqi,european_aqi,pm2_5,pm10,nitrogen_dioxide,sulphur_dioxide,ozone,carbon_monoxide,dust,aerosol_optical_depth,uv_index'
+    + '&hourly=us_aqi,pm2_5,pm10,nitrogen_dioxide,ozone'
+    + '&timezone=Asia%2FBangkok&forecast_days=4';
+
+  Promise.all([
+    fetchTimeout(forecastUrl, 12000).then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetchTimeout(airUrl, 12000).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+  ]).then(function(res) {
+    dataCache = { weather: res[0], air: res[1] };
+    stateBox.style.display = 'none';
+    appBody.style.display = '';
+
+    var nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('updatedLbl').innerHTML = '<i class="ri-time-line"></i> อัปเดต ' + nowStr + ' น.';
+
+    updateDayTabLabels();
+    renderAll();
+
+    var frame = document.getElementById('windyFrame');
+    if (frame && !frame.src) {
+      setWindy('radar', 'radar');
+    }
+  }).catch(function() {
+    stateBox.style.display = '';
+    stateBox.innerHTML =
+      '<i class="ri-wifi-off-line" style="color:var(--danger)"></i>'
+      + '<div style="margin-bottom:14px;">ไม่สามารถเชื่อมต่อข้อมูลสภาพอากาศได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่</div>'
+      + '<button class="day-tab active" onclick="loadAll(true)"><i class="ri-refresh-line"></i> ลองใหม่</button>';
+    document.getElementById('updatedLbl').innerHTML = '<i class="ri-error-warning-line"></i> โหลดไม่สำเร็จ';
+  });
+}
+
+function getBangkokDateStr(offsetDays) {
+  var now = new Date();
+  var bkk = new Date(now.getTime() + (now.getTimezoneOffset() + 420) * 60000);
+  bkk.setDate(bkk.getDate() + offsetDays);
+  var y = bkk.getFullYear();
+  var m = String(bkk.getMonth() + 1).padStart(2, '0');
+  var d = String(bkk.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function parseYmd(dStr) {
+  var p = String(dStr).split('-');
+  return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+}
+
+function updateDayTabLabels() {
+  var btns = document.querySelectorAll('#dayTabs .day-tab');
+  var names = ['วันนี้', 'พรุ่งนี้', 'มะรืนนี้'];
+  for (var i = 0; i < btns.length; i++) {
+    var dStr = getBangkokDateStr(i);
+    var dt = parseYmd(dStr);
+    var shortDt = dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    btns[i].innerHTML = '<span class="day-dot"></span> ' + names[i] + ' (' + shortDt + ')';
+  }
+}
+
+function selectDay(offset, btn) {
+  selectedDayOffset = offset;
+  document.querySelectorAll('#dayTabs .day-tab').forEach(function(b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  if (dataCache) renderAll();
+}
+
+function extractTargetSlots(offsetDays) {
+  var dateStr = getBangkokDateStr(offsetDays);
+  var wh = (dataCache.weather && dataCache.weather.hourly) || {};
+  var ah = (dataCache.air && dataCache.air.hourly) || {};
+  var wTimes = wh.time || [];
+  var aTimes = ah.time || [];
+
+  var aMap = {};
+  for (var j = 0; j < aTimes.length; j++) {
+    aMap[aTimes[j]] = j;
+  }
+
+  var slots = [];
+  for (var hIdx = 0; hIdx < TARGET_HOURS.length; hIdx++) {
+    var hr = TARGET_HOURS[hIdx];
+    var key = dateStr + 'T' + String(hr).padStart(2, '0') + ':00';
+    var wi = wTimes.indexOf(key);
+    var ai = aMap[key];
+    var slot = {
+      timeKey: key,
+      hour: hr,
+      label: String(hr).padStart(2, '0') + ':00',
+      temp: wi >= 0 && wh.temperature_2m ? wh.temperature_2m[wi] : null,
+      apparent: wi >= 0 && wh.apparent_temperature ? wh.apparent_temperature[wi] : null,
+      hum: wi >= 0 && wh.relative_humidity_2m ? wh.relative_humidity_2m[wi] : null,
+      rainProb: wi >= 0 && wh.precipitation_probability ? wh.precipitation_probability[wi] : 0,
+      rainMm: wi >= 0 && wh.precipitation ? wh.precipitation[wi] : 0,
+      code: wi >= 0 && wh.weather_code ? wh.weather_code[wi] : 0,
+      wind: wi >= 0 && wh.wind_speed_10m ? wh.wind_speed_10m[wi] : null,
+      gust: wi >= 0 && wh.wind_gusts_10m ? wh.wind_gusts_10m[wi] : null,
+      pm25: ai != null && ah.pm2_5 ? ah.pm2_5[ai] : null,
+      aqi: ai != null && ah.us_aqi ? ah.us_aqi[ai] : null
+    };
+    slot.score = scoreHour(slot);
+    slots.push(slot);
+  }
+  return slots;
+}
+
+function renderAll() {
+  var slots = extractTargetSlots(selectedDayOffset);
+  renderVerdict(slots);
+  renderSlots(slots);
+  renderPlayAdvisory(slots);
+  renderChart(slots);
+  renderCurrentNow();
+  renderAirGrid();
+}
+
+function formatHourRanges(hoursArr) {
+  if (!hoursArr.length) return '';
+  var ranges = [];
+  var start = hoursArr[0];
+  var prev = hoursArr[0];
+  for (var i = 1; i < hoursArr.length; i++) {
+    if (hoursArr[i] === prev + 1) {
+      prev = hoursArr[i];
+    } else {
+      ranges.push(start === prev ? (start + ':00 น.') : (start + ':00–' + prev + ':00 น.'));
+      start = hoursArr[i];
+      prev = hoursArr[i];
+    }
+  }
+  ranges.push(start === prev ? (start + ':00 น.') : (start + ':00–' + prev + ':00 น.'));
+  return ranges.join(', ');
+}
+
+function renderPlayAdvisory(slots) {
+  // 1. Heat & Muggy Window Analysis
+  var hotSlots = slots.filter(function(s) {
+    var app = s.apparent != null ? s.apparent : s.temp;
+    return app != null && app >= 35;
+  });
+  var warmSlots = slots.filter(function(s) {
+    var app = s.apparent != null ? s.apparent : s.temp;
+    return app != null && app >= 32 && app < 35;
+  });
+  var coolSlots = slots.filter(function(s) {
+    var app = s.apparent != null ? s.apparent : s.temp;
+    return app != null && app < 32;
+  });
+
+  var hottest = slots.reduce(function(best, s) {
+    var a = s.apparent != null ? s.apparent : (s.temp || 0);
+    var b = best.apparent != null ? best.apparent : (best.temp || 0);
+    return a > b ? s : best;
+  }, slots[0]);
+  var hottestVal = hottest.apparent != null ? hottest.apparent : hottest.temp;
+  var avgHum = Math.round(slots.reduce(function(sum, s) { return sum + (s.hum || 0); }, 0) / slots.length);
+
+  var heatBadge = { txt: 'อากาศสบาย', color: '#10b981', bg: 'rgba(16,185,129,.15)' };
+  var heatWin = 'อากาศไม่ร้อนจัดตลอดช่วง 16:00–21:00 น. (รู้สึกร้อนสูงสุด ' + (hottestVal != null ? Math.round(hottestVal) : '--') + '&deg;C เวลา ' + hottest.label + ' น.)';
+  var heatDetail = 'ความชื้นเฉลี่ย ' + avgHum + '% อยู่ในเกณฑ์เล่นสบาย ไม่เสี่ยงภาวะเพลียแดดหรืออบอ้าวเกินไป';
+  var heatAction = 'วอร์มอัพตามปกติและจิบน้ำเรื่อยๆ ระหว่างพักเปลี่ยนแดน';
+
+  if (hotSlots.length) {
+    var isExtreme = hottestVal >= 38;
+    heatBadge = isExtreme
+      ? { txt: 'ร้อนอบอ้าวมาก', color: '#ef4444', bg: 'rgba(239,68,68,.15)' }
+      : { txt: 'อากาศร้อนบางช่วง', color: '#d97706', bg: 'rgba(245,158,11,.16)' };
+    heatWin = 'ช่วงที่อากาศร้อน: ' + formatHourRanges(hotSlots.map(function(s) { return s.hour; }))
+      + ' (ร้อนสุด ' + Math.round(hottestVal) + '&deg;C เวลา ' + hottest.label + ' น.)';
+    heatDetail = (coolSlots.length
+      ? 'อากาศจะเริ่มเย็นลงช่วง ' + formatHourRanges(coolSlots.map(function(s) { return s.hour; })) + ' '
+      : 'อากาศค่อนข้างอุ่นต่อเนื่องถึงค่ำ ')
+      + 'โดยมีความชื้นเฉลี่ย ' + avgHum + '% ' + (avgHum >= 75 ? '(เหงื่อระเหยช้า ทำให้รู้สึกร้อนอบอ้าวในร่ม)' : '(ระบายเหงื่อได้พอสมควร)');
+    heatAction = isExtreme
+      ? 'เลี่ยงการตีหนักช่วง ' + hottest.label + ' น. พักจิบน้ำผสมเกลือแร่ทุก 15 นาที และพกผ้าเย็น/โอเวอร์กริปสำรอง'
+      : 'เริ่มตีเบาๆ ช่วงแรก พักจิบน้ำบ่อยขึ้น และเลือกตีแมตช์จริงจังหลัง 18:00 น. จะเหนื่อยน้อยกว่า';
+  } else if (warmSlots.length) {
+    heatBadge = { txt: 'อุ่นกำลังดี', color: '#0284c7', bg: 'rgba(2,132,199,.15)' };
+    heatWin = 'ช่วงที่อากาศอุ่น: ' + formatHourRanges(warmSlots.map(function(s) { return s.hour; }))
+      + ' (สูงสุด ' + Math.round(hottestVal) + '&deg;C เวลา ' + hottest.label + ' น.)';
+    heatDetail = 'อุณหภูมิเหมาะกับการเรียกเหงื่อ ' + (coolSlots.length ? 'และช่วง ' + formatHourRanges(coolSlots.map(function(s) { return s.hour; })) + ' จะเย็นสบายขึ้น' : '');
+    heatAction = 'เตรียมน้ำดื่ม 1–1.5 ลิตร และผ้าเช็ดเหงื่อ โดยเฉพาะถ้าความชื้นสูง (' + avgHum + '%)';
+  }
+
+  // 2. Rain & Wind Gust Window Analysis
+  var highRainSlots = slots.filter(function(s) { return (s.rainProb || 0) >= 60 || wmoInfo(s.code, s.hour).severe >= 3; });
+  var modRainSlots = slots.filter(function(s) { return (s.rainProb || 0) >= 30 && (s.rainProb || 0) < 60; });
+  var gustySlots = slots.filter(function(s) { return (s.gust || 0) >= 25; });
+  var peakRain = slots.reduce(function(best, s) { return (s.rainProb || 0) > (best.rainProb || 0) ? s : best; }, slots[0]);
+  var peakGust = slots.reduce(function(best, s) { return (s.gust || 0) > (best.gust || 0) ? s : best; }, slots[0]);
+
+  var rainBadge = { txt: 'โอกาสฝนต่ำ', color: '#10b981', bg: 'rgba(16,185,129,.15)' };
+  var rainWin = 'ไม่มีฝนตลอดช่วง 16:00–21:00 น. (โอกาสฝนสูงสุดเพียง ' + (peakRain.rainProb || 0) + '% เวลา ' + peakRain.label + ' น.)';
+  var rainDetail = 'สภาพอากาศแห้ง เดินทางไป-กลับสนาม ทอ. สะดวก และไม่มีความเสี่ยงเรื่องละอองฝนสาดเข้าข้างสนาม';
+  var rainAction = 'สามารถวางแผนตีได้ต่อเนื่องตามเวลาที่จองไว้โดยไม่ต้องเผื่อเวลาหลบฝน';
+
+  if (highRainSlots.length) {
+    var hasThunder = slots.some(function(s) { return wmoInfo(s.code, s.hour).severe >= 3; });
+    rainBadge = hasThunder
+      ? { txt: 'ระวังฝนฟ้าคะนอง', color: '#ef4444', bg: 'rgba(239,68,68,.15)' }
+      : { txt: 'มีโอกาสฝนตกสูง', color: '#d97706', bg: 'rgba(245,158,11,.16)' };
+    rainWin = 'โอกาสฝนตกสูงช่วง: ' + formatHourRanges(highRainSlots.map(function(s) { return s.hour; }))
+      + ' (สูงสุด ' + (peakRain.rainProb || 0) + '% เวลา ' + peakRain.label + ' น.)';
+    rainDetail = 'แม้สนาม ทอ. จะเป็นสนามในร่มมีหลังคา แต่' + (hasThunder ? 'หากเกิดพายุฝนฟ้าคะนอง/ลมกระโชก (' + Math.round(peakGust.gust || 0) + ' กม./ชม.) อาจมีละอองฝนสาดขอบสนามและพื้นชื้นลื่น' : 'ฝนตกหนักอาจทำให้ความชื้นในสนามสูงและรถติดช่วงเดินทาง');
+    rainAction = 'พกร่ม/เสื้อคลุม เผื่อเวลาเดินทางล่วงหน้า 20–30 นาที และเช็กเรดาร์ฝนสดด้านล่างก่อนออกจากบ้าน';
+  } else if (modRainSlots.length) {
+    rainBadge = { txt: 'มีโอกาสฝนปานกลาง', color: '#0284c7', bg: 'rgba(2,132,199,.15)' };
+    rainWin = 'มีโอกาสฝนตกบางช่วง: ' + formatHourRanges(modRainSlots.map(function(s) { return s.hour; }))
+      + ' (สูงสุด ' + (peakRain.rainProb || 0) + '% เวลา ' + peakRain.label + ' น.)';
+    rainDetail = 'เป็นฝนโปรยหรือฝนผ่านช่วงสั้นๆ สนามในร่มยังเล่นต่อได้ตามปกติ' + (gustySlots.length ? ' แต่มีลมกระโชกช่วง ' + formatHourRanges(gustySlots.map(function(s) { return s.hour; })) : '');
+    rainAction = 'เช็กความชื้นพื้นสนามก่อนวิ่งสปรินต์ และเตรียมรองเท้าสำรองหรือผ้าเช็ดเท้าสำหรับเดินเข้าสนาม';
+  }
+
+  // 3. Breathing & Cardio Pace Window Analysis
+  var pmSlots = slots.filter(function(s) { return s.pm25 != null; });
+  var highPmSlots = pmSlots.filter(function(s) { return s.pm25 > 37.5; });
+  var peakPmSlot = pmSlots.length ? pmSlots.reduce(function(b, s) { return s.pm25 > b.pm25 ? s : b; }, pmSlots[0]) : null;
+  var lowPmSlot = pmSlots.length ? pmSlots.reduce(function(b, s) { return s.pm25 < b.pm25 ? s : b; }, pmSlots[0]) : null;
+
+  var brBadge = { txt: 'หายใจสะดวก', color: '#10b981', bg: 'rgba(16,185,129,.15)' };
+  var brWin = peakPmSlot
+    ? 'อากาศสะอาดตลอดช่วงเย็น (PM2.5 อยู่ที่ ' + lowPmSlot.pm25.toFixed(1) + '–' + peakPmSlot.pm25.toFixed(1) + ' &micro;g/m&sup3;)'
+    : 'ยังไม่มีข้อมูลค่าฝุ่นรายชั่วโมง';
+  var brDetail = 'ขณะตีเทนนิสอัตราการหายใจจะเพิ่มขึ้น 5–10 เท่าจากปกติ วันนี้ค่าฝุ่นต่ำ สามารถวิ่งไล่บอลและตีแรลลี่ยาวได้อย่างปลอดภัย';
+  var brAction = 'เล่นเต็มความหนักได้ทั้งแบบซ้อมฟิตเนสและตีแมตช์ (ผู้มีโรคประจำตัวพกยาประจำตัวตามปกติ)';
+
+  if (peakPmSlot && peakPmSlot.pm25 > 55) {
+    brBadge = { txt: 'กระทบการหายใจ', color: '#ef4444', bg: 'rgba(239,68,68,.15)' };
+    brWin = 'ฝุ่น PM2.5 สูงช่วง: ' + formatHourRanges(highPmSlots.map(function(s) { return s.hour; }))
+      + ' (สูงสุด ' + peakPmSlot.pm25.toFixed(1) + ' &micro;g/m&sup3; เวลา ' + peakPmSlot.label + ' น.)';
+    brDetail = 'แม้เล่นในร่มแต่สนามเปิดรับอากาศภายนอก การหายใจแรงๆ จะสูดฝุ่นลึกเข้าปอด ทำให้แสบคอ ไอ หรือเหนื่อยผิดปกติได้';
+    brAction = 'แนะนำลดความหนัก (ตีโต้เบาๆ เน้นคุมลูก) เลี่ยงการวิ่งหนักต่อเนื่อง หรือพิจารณาเลื่อนวันเล่น';
+  } else if (highPmSlots.length) {
+    brBadge = { txt: 'ฝุ่นเริ่มสูงบางช่วง', color: '#d97706', bg: 'rgba(245,158,11,.16)' };
+    brWin = 'PM2.5 เกินมาตรฐานช่วง: ' + formatHourRanges(highPmSlots.map(function(s) { return s.hour; }))
+      + ' (สูงสุด ' + peakPmSlot.pm25.toFixed(1) + ' &micro;g/m&sup3;)';
+    brDetail = 'คนทั่วไปยังตีได้แต่ควรลดความหนักลงเล็กน้อย ส่วนผู้เป็นภูมิแพ้/หอบหืดอาจเริ่มระคายเคืองคอและจมูกเมื่อหายใจเร็ว';
+    brAction = 'เลือกเล่นช่วงที่ฝุ่นต่ำที่สุด (' + lowPmSlot.label + ' น.) ดื่มน้ำล้างคอบ่อยๆ และหยุดพักทันทีหากแน่นหน้าอก';
+  }
+
+  document.getElementById('advisoryGrid').innerHTML =
+    '<div class="adv-card adv-heat">'
+    + '<div class="adv-head"><div class="adv-title"><span class="adv-ico-box" style="background:rgba(245,158,11,.15);color:#d97706"><i class="ri-sun-fill"></i></span> ช่วงเวลาที่อากาศร้อน</div>'
+    + '<span class="adv-badge" style="background:' + heatBadge.bg + ';color:' + heatBadge.color + '">' + heatBadge.txt + '</span></div>'
+    + '<div class="adv-window">' + heatWin + '</div>'
+    + '<div class="adv-detail">' + heatDetail + '</div>'
+    + '<div class="adv-action"><svg class="t-svg"><use href="#ico-ball"/></svg><span>' + heatAction + '</span></div>'
+    + '</div>'
+
+    + '<div class="adv-card adv-rain">'
+    + '<div class="adv-head"><div class="adv-title"><span class="adv-ico-box" style="background:rgba(2,132,199,.15);color:#0284c7"><svg class="t-svg"><use href="#ico-net"/></svg></span> ช่วงเวลาที่มีโอกาสฝนตก</div>'
+    + '<span class="adv-badge" style="background:' + rainBadge.bg + ';color:' + rainBadge.color + '">' + rainBadge.txt + '</span></div>'
+    + '<div class="adv-window">' + rainWin + '</div>'
+    + '<div class="adv-detail">' + rainDetail + '</div>'
+    + '<div class="adv-action"><i class="ri-umbrella-line"></i><span>' + rainAction + '</span></div>'
+    + '</div>'
+
+    + '<div class="adv-card adv-breath">'
+    + '<div class="adv-head"><div class="adv-title"><span class="adv-ico-box" style="background:rgba(16,185,129,.15);color:#0f7a4f"><svg class="t-svg"><use href="#ico-racket"/></svg></span> การหายใจและความหนักในการตี</div>'
+    + '<span class="adv-badge" style="background:' + brBadge.bg + ';color:' + brBadge.color + '">' + brBadge.txt + '</span></div>'
+    + '<div class="adv-window">' + brWin + '</div>'
+    + '<div class="adv-detail">' + brDetail + '</div>'
+    + '<div class="adv-action"><i class="ri-heart-pulse-line"></i><span>' + brAction + '</span></div>'
+    + '</div>';
+}
+
+function renderVerdict(slots) {
+  var validScores = slots.map(function(s) { return s.score; });
+  var avgScore = Math.round(validScores.reduce(function(a, b) { return a + b; }, 0) / validScores.length);
+  var meta = scoreMeta(avgScore);
+
+  var card = document.getElementById('verdictCard');
+  card.className = 'verdict-card ' + meta.cls;
+
+  var dateStr = getBangkokDateStr(selectedDayOffset);
+  var dt = parseYmd(dateStr);
+  var dayLabel = selectedDayOffset === 0 ? 'วันนี้' : (selectedDayOffset === 1 ? 'พรุ่งนี้' : 'มะรืนนี้');
+  var thaiDate = dt.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('verdictEyebrow').innerHTML =
+    '<svg class="t-svg"><use href="#ico-ball"/></svg> สรุป' + dayLabel + ' (' + thaiDate + ') &middot; 16:00 – 21:00 น.';
+
+  // Compute averages
+  var pmVals = slots.map(function(s) { return s.pm25; }).filter(function(v) { return v != null; });
+  var avgPm = pmVals.length ? pmVals.reduce(function(a, b) { return a + b; }, 0) / pmVals.length : null;
+  var maxPm = pmVals.length ? Math.max.apply(null, pmVals) : null;
+
+  var heatVals = slots.map(function(s) { return s.apparent != null ? s.apparent : s.temp; }).filter(function(v) { return v != null; });
+  var avgHeat = heatVals.length ? heatVals.reduce(function(a, b) { return a + b; }, 0) / heatVals.length : null;
+  var maxHeat = heatVals.length ? Math.max.apply(null, heatVals) : null;
+
+  var humVals = slots.map(function(s) { return s.hum; }).filter(function(v) { return v != null; });
+  var avgHum = humVals.length ? humVals.reduce(function(a, b) { return a + b; }, 0) / humVals.length : null;
+
+  var maxRainProb = Math.max.apply(null, slots.map(function(s) { return s.rainProb || 0; }));
+  var maxGust = Math.max.apply(null, slots.map(function(s) { return s.gust || 0; }));
+  var hasStorm = slots.some(function(s) { return wmoInfo(s.code, s.hour).severe >= 3; });
+
+  // Title & Summary
+  var title = '', sub = '';
+  if (avgScore >= 80) {
+    title = 'เหมาะมากสำหรับการตีเทนนิส' + dayLabel + '!';
+    sub = 'อากาศและค่าฝุ่นอยู่ในเกณฑ์ดีมาก สำหรับสนามเทนนิสในร่ม ทอ. สามารถนัดก๊วนซ้อมหรือตีแมตช์ได้เต็มที่ตลอดช่วงเย็นถึงค่ำ';
+  } else if (avgScore >= 65) {
+    title = 'เล่นได้ดี แต่อากาศอาจอุ่น/ชื้นบางช่วง';
+    sub = 'โดยรวมสามารถตีเทนนิสในร่มได้สบาย แนะนำเลือกช่วงหัวค่ำ (18:00–21:00) ที่อากาศเย็นลง และเตรียมน้ำดื่มให้เพียงพอ';
+  } else if (avgScore >= 48) {
+    title = 'พอเล่นได้ แต่ควรระวังฝุ่นหรือความร้อนอบอ้าว';
+    sub = 'แม้จะเป็นสนามในร่มแต่มีปัจจัยด้านฝุ่น PM2.5 หรืออากาศร้อนอบอ้าว/ฝนฟ้าคะนอง ควรลดความหนักในการตีและพักจิบน้ำบ่อยขึ้น';
+  } else {
+    title = 'ไม่แนะนำให้ออกกำลังกายหนัก' + dayLabel;
+    sub = 'ค่าฝุ่น PM2.5 สูงเกินเกณฑ์ปลอดภัยสำหรับคาร์ดิโอหนัก หรือมีพายุฝนลมแรง แนะนำเลื่อนวันหรือลดความหนักลงมาก';
+  }
+
+  document.getElementById('verdictTitle').textContent = title;
+  document.getElementById('verdictSub').textContent = sub;
+  document.getElementById('scoreAvg').textContent = avgScore;
+
+  // Best hour(s)
+  var maxSlotScore = Math.max.apply(null, validScores);
+  var bestSlots = slots.filter(function(s) { return s.score >= maxSlotScore - 3; });
+  var bestText = bestSlots.length === 1
+    ? bestSlots[0].label + ' น. (คะแนน ' + bestSlots[0].score + '/100)'
+    : bestSlots[0].label + ' – ' + bestSlots[bestSlots.length - 1].label + ' น. (คะแนนสูงสุด ' + maxSlotScore + '/100)';
+  document.getElementById('verdictBestSlot').innerHTML =
+    '<svg class="t-svg"><use href="#ico-trophy"/></svg> <span>ช่วงเวลาที่ดีที่สุด: ' + bestText + '</span>';
+
+  document.getElementById('sfPm25').innerHTML = avgPm != null ? avgPm.toFixed(1) + ' &micro;g/m&sup3;' : '--';
+  document.getElementById('sfHeat').innerHTML = avgHeat != null ? avgHeat.toFixed(1) + '&deg;C' : '--';
+  document.getElementById('sfHum').textContent = avgHum != null ? Math.round(avgHum) + '%' : '--';
+  document.getElementById('sfRain').textContent = maxRainProb + '%';
+
+  // Practical Tennis Tips
+  var tips = [];
+  if (maxPm != null && maxPm > 55) {
+    tips.push('ค่าฝุ่น PM2.5 สูงถึง ' + maxPm.toFixed(0) + ' ug/m3 แม้ในร่มก็ยังได้รับฝุ่น แนะนำงดตีหนักหรือเปลี่ยนเป็นตีเบาๆ');
+  } else if (maxPm != null && maxPm > 37.5) {
+    tips.push('PM2.5 เริ่มเกินมาตรฐาน (' + maxPm.toFixed(0) + ' ug/m3) ควรพักบ่อยขึ้นและสังเกตอาการหายใจ');
+  } else if (avgPm != null) {
+    tips.push('คุณภาพอากาศดีมาก (PM2.5 เฉลี่ย ' + avgPm.toFixed(1) + ' ug/m3) หายใจได้เต็มปอดขณะวิ่งคอร์ต');
+  }
+
+  if (maxHeat != null && maxHeat >= 36) {
+    tips.push('ช่วง 16:00–17:00 รู้สึกร้อนถึง ' + Math.round(maxHeat) + ' C แนะนำเตรียมน้ำเย็น/เกลือแร่ ผ้าขนหนู และปลอกข้อมือ');
+  } else if (avgHum != null && avgHum >= 78) {
+    tips.push('ความชื้นค่อนข้างสูง (' + Math.round(avgHum) + '%) เหงื่อออกง่ายและกริปอาจลื่น แนะนำพกโอเวอร์กริปสำรอง');
+  }
+
+  if (hasStorm || maxGust >= 28) {
+    tips.push('มีโอกาสเกิดฝนฟ้าคะนอง/ลมกระโชก (' + Math.round(maxGust) + ' กม./ชม.) ระวังฝนสาดขอบสนามและเผื่อเวลาเดินทาง');
+  } else if (maxRainProb >= 50) {
+    tips.push('มีโอกาสฝนตก ' + maxRainProb + '% แต่สนาม ทอ. มีหลังคาเล่นต่อได้ เพียงเผื่อเวลาเดินทางและพกร่ม');
+  } else {
+    tips.push('โอกาสฝนต่ำ เดินทางสะดวก ไม่ต้องกังวลฝนสาดเข้าสนาม');
+  }
+
+  document.getElementById('tipsList').innerHTML = tips.slice(0, 3).map(function(t) {
+    return '<div class="tip-item"><svg class="t-svg"><use href="#ico-ball"/></svg><span>' + esc(t) + '</span></div>';
+  }).join('');
+}
+
+function renderSlots(slots) {
+  var maxScore = Math.max.apply(null, slots.map(function(s) { return s.score; }));
+  var html = '';
+  for (var i = 0; i < slots.length; i++) {
+    var s = slots[i];
+    var m = scoreMeta(s.score);
+    var wmo = wmoInfo(s.code, s.hour);
+    var isBest = s.score === maxScore && maxScore >= 60;
+    var pmLv = pollutantLevel(s.pm25, 15, 37.5, 75);
+
+    html += '<div class="slot-card' + (isBest ? ' is-best' : '') + '" style="border-top-color:' + m.color + '">'
+      + (isBest ? '<div class="slot-best-tag"><svg class="t-svg"><use href="#ico-ball"/></svg> แนะนำ</div>' : '')
+      + '<div class="slot-top">'
+      + '<span class="slot-time">' + s.label + ' น.</span>'
+      + '<span class="slot-score" style="background:' + m.bg + ';color:' + m.color + '">' + s.score + ' &middot; ' + m.label + '</span>'
+      + '</div>'
+      + '<div class="slot-wmo">'
+      + '<div class="slot-ico"><i class="' + wmo.ico + '"></i></div>'
+      + '<div>'
+      + '<div class="slot-temp">' + (s.temp != null ? Math.round(s.temp) + '&deg;' : '--') + '</div>'
+      + '<div class="slot-feel">รู้สึก ' + (s.apparent != null ? Math.round(s.apparent) + '&deg;C' : '--') + '</div>'
+      + '</div>'
+      + '</div>'
+      + '<div class="slot-desc" title="' + esc(wmo.txt) + '">' + esc(wmo.txt) + '</div>'
+      + '<div class="slot-metrics">'
+      + '<div class="sm-row"><span>PM2.5</span><b style="color:' + pmLv.color + '">' + (s.pm25 != null ? s.pm25.toFixed(1) + ' &micro;g/m&sup3;' : '--') + '</b></div>'
+      + '<div class="sm-row"><span>ความชื้น</span><b>' + (s.hum != null ? s.hum + '%' : '--') + '</b></div>'
+      + '<div class="sm-row"><span>โอกาสฝน</span><b>' + (s.rainProb != null ? s.rainProb + '%' : '0%') + '</b></div>'
+      + '<div class="sm-row"><span>ลม / กระโชก</span><b>' + (s.wind != null ? Math.round(s.wind) : '--') + '/' + (s.gust != null ? Math.round(s.gust) : '--') + ' กม./ชม.</b></div>'
+      + '</div>'
+      + '</div>';
+  }
+  document.getElementById('slotsGrid').innerHTML = html;
+}
+
+function switchChart(mode) {
+  chartMode = mode;
+  document.getElementById('tabComfort').classList.toggle('active', mode === 'comfort');
+  document.getElementById('tabAir').classList.toggle('active', mode === 'air');
+  renderChart();
+}
+
+function renderChart(slotsArg) {
+  if (!dataCache || typeof Chart === 'undefined') return;
+  var slots = slotsArg || extractTargetSlots(selectedDayOffset);
+  var ctx = document.getElementById('slotChart');
+  if (!ctx) return;
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  var gridCol = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(226,232,240,0.85)';
+  var tickCol = isDark ? '#cbd5e1' : '#475569';
+  var labels = slots.map(function(s) { return s.label + ' น.'; });
+
+  if (chartMode === 'comfort') {
+    chartInstance = new Chart(ctx, {
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            type: 'line',
+            label: 'อุณหภูมิ (C)',
+            data: slots.map(function(s) { return s.temp; }),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.12)',
+            borderWidth: 2.5,
+            tension: 0.35,
+            fill: true,
+            yAxisID: 'y'
+          },
+          {
+            type: 'line',
+            label: 'รู้สึกร้อน (C)',
+            data: slots.map(function(s) { return s.apparent; }),
+            borderColor: '#f59e0b',
+            borderDash: [5, 4],
+            borderWidth: 2,
+            tension: 0.35,
+            yAxisID: 'y'
+          },
+          {
+            type: 'bar',
+            label: 'โอกาสฝน (%)',
+            data: slots.map(function(s) { return s.rainProb; }),
+            backgroundColor: 'rgba(2,132,199,0.32)',
+            borderColor: '#0284c7',
+            borderWidth: 1,
+            borderRadius: 6,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { color: tickCol, usePointStyle: true } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickCol } },
+          y: { position: 'left', grid: { color: gridCol }, ticks: { color: tickCol, callback: function(v) { return v + ' C'; } } },
+          y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { color: '#0284c7', callback: function(v) { return v + '%'; } } }
+        }
+      }
+    });
+  } else {
+    chartInstance = new Chart(ctx, {
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            type: 'bar',
+            label: 'PM2.5 (ug/m3)',
+            data: slots.map(function(s) { return s.pm25; }),
+            backgroundColor: 'rgba(239,68,68,0.35)',
+            borderColor: '#ef4444',
+            borderWidth: 1.5,
+            borderRadius: 6,
+            yAxisID: 'y'
+          },
+          {
+            type: 'line',
+            label: 'US AQI',
+            data: slots.map(function(s) { return s.aqi; }),
+            borderColor: '#8b5cf6',
+            borderWidth: 2.5,
+            tension: 0.35,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { color: tickCol, usePointStyle: true } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: tickCol } },
+          y: { position: 'left', beginAtZero: true, grid: { color: gridCol }, ticks: { color: tickCol } },
+          y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { color: '#8b5cf6' } }
+        }
+      }
+    });
+  }
+}
+
+function renderCurrentNow() {
+  var cur = (dataCache.weather && dataCache.weather.current) || {};
+  var daily = (dataCache.weather && dataCache.weather.daily) || {};
+  var air = (dataCache.air && dataCache.air.current) || {};
+  var curHour = new Date().getHours();
+  var wmo = wmoInfo(cur.weather_code, curHour);
+
+  document.getElementById('nowCondLbl').textContent = wmo.txt;
+  document.getElementById('nowTemp').innerHTML = cur.temperature_2m != null ? Math.round(cur.temperature_2m) + '&deg;C' : '--';
+  document.getElementById('nowFeel').innerHTML = 'รู้สึกเหมือน ' + (cur.apparent_temperature != null ? Math.round(cur.apparent_temperature) + '&deg;C' : '--');
+
+  var pmLv = pollutantLevel(air.pm2_5, 15, 37.5, 75);
+  document.getElementById('nowPm25').innerHTML =
+    '<span style="color:' + pmLv.color + '">' + (air.pm2_5 != null ? air.pm2_5.toFixed(1) : '--') + ' &micro;g/m&sup3;</span>';
+  document.getElementById('nowAqi').textContent = 'US AQI: ' + (air.us_aqi != null ? Math.round(air.us_aqi) : '--') + ' (' + pmLv.txt + ')';
+
+  document.getElementById('nowHum').textContent = cur.relative_humidity_2m != null ? cur.relative_humidity_2m + '%' : '--';
+  document.getElementById('nowHumHint').textContent = cur.relative_humidity_2m >= 78 ? 'ค่อนข้างชื้น/อบอ้าว' : 'ความชื้นกำลังสบาย';
+
+  document.getElementById('nowWind').textContent = cur.wind_speed_10m != null ? cur.wind_speed_10m.toFixed(1) + ' กม./ชม.' : '--';
+  document.getElementById('nowGust').textContent =
+    'กระโชก ' + (cur.wind_gusts_10m != null ? cur.wind_gusts_10m.toFixed(1) : '--') + ' กม./ชม. ทิศ' + windDirTh(cur.wind_direction_10m);
+
+  document.getElementById('nowRain').textContent = cur.precipitation != null ? Number(cur.precipitation).toFixed(1) + ' มม.' : '0.0 มม.';
+  document.getElementById('nowCloud').textContent = 'เมฆปกคลุม ' + (cur.cloud_cover != null ? cur.cloud_cover + '%' : '--');
+
+  var uvVal = air.uv_index != null ? air.uv_index : (daily.uv_index_max && daily.uv_index_max[0]);
+  document.getElementById('nowUv').textContent = uvVal != null ? Number(uvVal).toFixed(1) : '--';
+  var ss = daily.sunset && daily.sunset[0] ? daily.sunset[0].slice(11, 16) : '--:--';
+  document.getElementById('nowSunset').textContent = 'พระอาทิตย์ตก ' + ss + ' น.';
+}
+
+function breathStatusText(lvTxt) {
+  if (lvTxt === 'ดี') return 'สถานะตอนนี้: ระดับปลอดภัย ไม่รบกวนการหายใจขณะตีเทนนิส';
+  if (lvTxt === 'ปานกลาง') return 'สถานะตอนนี้: ระดับปานกลาง กลุ่มภูมิแพ้/หอบหืดควรสังเกตอาการ';
+  if (lvTxt === 'สูง') return 'สถานะตอนนี้: ค่าสูง ควรลดความหนักในการวิ่งคอร์ตและพักบ่อยขึ้น';
+  if (lvTxt === 'อันตราย') return 'สถานะตอนนี้: ระดับอันตราย ควรหลีกเลี่ยงการออกกำลังกายหนัก';
+  return 'สถานะตอนนี้: ไม่มีข้อมูล';
+}
+
+function renderAirGrid() {
+  var air = (dataCache.air && dataCache.air.current) || {};
+  var cards = [
+    {
+      layer:'pm2p5', product:'cams', titleHtml:'Air Quality Index', th:'ดัชนีคุณภาพอากาศรวม (US AQI)',
+      val:air.us_aqi, unit:'AQI', dec:0, ico:'ri-leaf-line', icoBg:'rgba(16,185,129,.15)', icoCol:'#10b981',
+      lv:pollutantLevel(air.us_aqi, 50, 100, 150),
+      breath:'สรุปภาระรวมต่อระบบทางเดินหายใจขณะออกกำลังกาย ยิ่งค่าสูงปอดยิ่งต้องรับมลพิษมากขึ้นเมื่อหายใจแรง'
+    },
+    {
+      layer:'pm2p5', product:'cams', titleHtml:'PM2.5', th:'ฝุ่นละเอียด <= 2.5 &micro;m',
+      val:air.pm2_5, unit:'&micro;g/m&sup3;', dec:1, ico:'ri-surgical-mask-line', icoBg:'rgba(239,68,68,.15)', icoCol:'#ef4444',
+      lv:pollutantLevel(air.pm2_5, 15, 37.5, 75),
+      breath:'อนุภาคเล็กมากจนแทรกซึมลึกถึงถุงลมปอดและกระแสเลือด หากค่าสูงขณะตีเทนนิสจะทำให้แสบคอ ไอ แน่นหน้าอก และเหนื่อยง่าย'
+    },
+    {
+      layer:'no2', product:'cams', titleHtml:'NO<sub>2</sub>', th:'ไนโตรเจนไดออกไซด์',
+      val:air.nitrogen_dioxide, unit:'&micro;g/m&sup3;', dec:1, ico:'ri-gas-station-line', icoBg:'rgba(249,115,22,.15)', icoCol:'#f97316',
+      lv:pollutantLevel(air.nitrogen_dioxide, 40, 100, 200),
+      breath:'ก๊าซจากไอเสียรถและพื้นที่ใกล้ถนน/สนามบิน กระตุ้นการอักเสบของหลอดลม ทำให้หายใจมีเสียงหวีดหรือหอบหืดกำเริบได้'
+    },
+    {
+      layer:'aod550', product:'cams', titleHtml:'Aerosol', th:'ละอองลอยในอากาศ (AOD)',
+      val:air.aerosol_optical_depth, unit:'AOD', dec:2, ico:'ri-mist-line', icoBg:'rgba(14,165,233,.15)', icoCol:'#0ea5e9',
+      lv:pollutantLevel(air.aerosol_optical_depth, 0.2, 0.5, 1.0),
+      breath:'ความหนาแน่นของฝุ่นควันและละอองลอยในชั้นบรรยากาศ เมื่อค่าสูงอากาศจะขมุกขมัว เพิ่มการระคายเคืองจมูก ตา และลำคอ'
+    },
+    {
+      layer:'go3', product:'cams', titleHtml:'Surface Ozone', th:'โอโซนผิวพื้น (O<sub>3</sub>)',
+      val:air.ozone, unit:'&micro;g/m&sup3;', dec:1, ico:'ri-bubble-chart-line', icoBg:'rgba(99,102,241,.15)', icoCol:'#6366f1',
+      lv:pollutantLevel(air.ozone, 60, 120, 180),
+      breath:'มักสูงช่วงบ่ายแก่ๆ แดดจัด (16:00–17:00) ทำให้เยื่อบุปอดระคายเคือง หายใจเข้าลึกๆ แล้วรู้สึกเจ็บหน้าอกหรือไอแห้ง'
+    },
+    {
+      layer:'so2sm', product:'cams', titleHtml:'SO<sub>2</sub>', th:'ซัลเฟอร์ไดออกไซด์',
+      val:air.sulphur_dioxide, unit:'&micro;g/m&sup3;', dec:1, ico:'ri-fire-line', icoBg:'rgba(245,158,11,.15)', icoCol:'#f59e0b',
+      lv:pollutantLevel(air.sulphur_dioxide, 20, 80, 250),
+      breath:'ก๊าซระคายเคืองทางเดินหายใจส่วนบน อาจกระตุ้นให้หลอดลมหดเกร็งเฉียบพลันเมื่อหายใจเร็วขณะวิ่งคอร์ต (โดยเฉพาะผู้เป็นหอบหืด)'
+    },
+    {
+      layer:'cosc', product:'cams', titleHtml:'CO Concentration', th:'คาร์บอนมอนอกไซด์',
+      val:air.carbon_monoxide, unit:'&micro;g/m&sup3;', dec:0, ico:'ri-building-3-line', icoBg:'rgba(139,92,246,.15)', icoCol:'#8b5cf6',
+      lv:pollutantLevel(air.carbon_monoxide, 400, 1000, 4000),
+      breath:'แย่งจับกับเม็ดเลือดแดงแทนออกซิเจน หากสะสมสูงจะทำให้กล้ามเนื้อและสมองได้ออกซิเจนลดลง เหนื่อยล้าเร็วและมึนศีรษะ'
+    },
+    {
+      layer:'dustsm', product:'cams', titleHtml:'Dust Mass', th:'มวลฝุ่นในบรรยากาศ',
+      val:air.dust, unit:'&micro;g/m&sup3;', dec:1, ico:'ri-haze-line', icoBg:'rgba(180,83,9,.15)', icoCol:'#b45309',
+      lv:pollutantLevel(air.dust, 20, 50, 100),
+      breath:'ฝุ่นหยาบที่ตกค้างในโพรงจมูกและลำคอ ทำให้คัดจมูก จาม คันคอ หรือกระตุ้นอาการภูมิแพ้อากาศระหว่างออกกำลังกาย'
+    }
+  ];
+
+  var html = '';
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i];
+    var numStr = (c.val != null && !isNaN(c.val)) ? Number(c.val).toFixed(c.dec) : '--';
+    var act = c.layer === activeLayer ? ' active-layer' : '';
+    html += '<div class="aq-card' + act + '" data-card-layer="' + c.layer + '" onclick="setWindy(\'' + c.layer + '\',\'' + c.product + '\')">'
+      + '<div class="aq-top">'
+      + '<div class="aq-ico" style="background:' + c.icoBg + ';color:' + c.icoCol + '"><i class="' + c.ico + '"></i></div>'
+      + '<span class="aq-pill" style="background:' + c.lv.bg + ';color:' + c.lv.color + '">' + c.lv.txt + '</span>'
+      + '</div>'
+      + '<div><div class="aq-name">' + c.titleHtml + '</div><div class="aq-th">' + c.th + '</div></div>'
+      + '<div class="aq-val-row"><span class="aq-val">' + numStr + '</span><span class="aq-unit">' + c.unit + '</span></div>'
+      + '<div class="aq-bar"><div class="aq-bar-fill" style="width:' + c.lv.pct + '%;background:' + c.lv.color + '"></div></div>'
+      + '<div class="aq-breath" style="border-left-color:' + c.lv.color + '">'
+      + '<div class="aq-breath-title"><i class="ri-lungs-line" style="color:' + c.lv.color + '"></i> ผลต่อการหายใจ</div>'
+      + '<div>' + c.breath + '</div>'
+      + '<div class="aq-breath-status" style="color:' + c.lv.color + '">' + breathStatusText(c.lv.txt) + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+  document.getElementById('aqGrid').innerHTML = html;
+}
+
+function setWindy(overlay, product) {
+  activeLayer = overlay;
+  document.querySelectorAll('.layer-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-layer') === overlay);
+  });
+  document.querySelectorAll('.aq-card').forEach(function(c) {
+    c.classList.toggle('active-layer', c.getAttribute('data-card-layer') === overlay);
+  });
+
+  var proto = 'https:' + '//';
+  var url = proto + 'embed.windy.com/embed.html'
+    + '?type=map&location=coordinates'
+    + '&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h'
+    + '&zoom=12'
+    + '&overlay=' + encodeURIComponent(overlay)
+    + '&product=' + encodeURIComponent(product || 'ecmwf')
+    + '&level=surface'
+    + '&lat=' + LAT.toFixed(4)
+    + '&lon=' + LON.toFixed(4)
+    + '&detailLat=' + LAT.toFixed(4)
+    + '&detailLon=' + LON.toFixed(4)
+    + '&marker=true&message=true';
+
+  document.getElementById('windyFrame').src = url;
+  document.getElementById('windyExtLink').href =
+    proto + 'www.windy.com/' + LAT.toFixed(3) + '/' + LON.toFixed(3)
+    + '?' + encodeURIComponent(overlay) + ',' + LAT.toFixed(3) + ',' + LON.toFixed(3) + ',12';
+}
+
+window.toggleTheme = toggleTheme;
+window.loadAll = loadAll;
+window.selectDay = selectDay;
+window.switchChart = switchChart;
+window.setWindy = setWindy;
+
+initTheme();
+loadAll(false);
+})();
+</script>
 </body>
 </html>
